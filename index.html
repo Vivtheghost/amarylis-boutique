@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#F8F4EF">
+<title>Amarylis — Boutique</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  /* ─── VARIABLES ─── */
+  :root {
+    --cream: #F8F4EF;
+    --warm-white: #FDFAF7;
+    --gold: #C9A96E;
+    --gold-light: #E8D5B0;
+    --gold-dark: #9C7A45;
+    --charcoal: #2C2C2C;
+    --mid: #6B6560;
+    --soft: #B8B0A8;
+    --border: #E8E0D8;
+    --success: #7A9E7E;
+    --warning: #C9904A;
+    --danger: #C0614A;
+    --shadow: 0 2px 20px rgba(44,44,44,0.08);
+    --shadow-md: 0 4px 30px rgba(44,44,44,0.12);
+    --r: 16px;
+    --r-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    min-height: 100vh;
+    font-size: 16px;
+    overscroll-behavior: none;
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    background: var(--warm-white);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .header-brand {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .header-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    color: var(--charcoal);
+    line-height: 1;
+  }
+
+  .header-sub {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-top: 2px;
+    font-weight: 400;
+  }
+
+  /* ─── SYNC STATUS ─── */
+  .sync-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .sync-badge.synced { background: #EEF6EF; color: var(--success); }
+  .sync-badge.pending { background: #FEF4EC; color: var(--warning); }
+  .sync-badge.offline { background: #FCECEA; color: var(--danger); }
+
+  .sync-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .synced .sync-dot { background: var(--success); }
+  .pending .sync-dot { background: var(--warning); animation: pulse 1.5s infinite; }
+  .offline .sync-dot { background: var(--danger); }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* ─── NAV TABS ─── */
+  .nav {
+    background: var(--warm-white);
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav::-webkit-scrollbar { display: none; }
+
+  .nav-btn {
+    flex: 1;
+    min-width: 64px;
+    padding: 10px 4px 8px;
+    background: none;
+    border: none;
+    font-family: 'Jost', sans-serif;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: var(--soft);
+    cursor: pointer;
+    position: relative;
+    transition: color 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .nav-btn svg { transition: stroke 0.2s; stroke: currentColor; }
+
+  .nav-btn.active { color: var(--gold-dark); }
+
+  .nav-btn.active svg { stroke: var(--gold); }
+
+  .nav-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 25%;
+    right: 25%;
+    height: 2px;
+    background: var(--gold);
+    border-radius: 2px 2px 0 0;
+  }
+
+  /* ─── MAIN CONTENT ─── */
+  .screen { display: none; padding: 20px; }
+  .screen.active { display: block; }
+
+  /* ─── SECTION TITLE ─── */
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--charcoal);
+    margin-bottom: 6px;
+  }
+
+  .section-sub {
+    font-size: 12px;
+    color: var(--soft);
+    letter-spacing: 0.05em;
+    margin-bottom: 20px;
+  }
+
+  /* ─── CATEGORY GRID ─── */
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .cat-btn {
+    background: var(--warm-white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Jost', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--charcoal);
+    letter-spacing: 0.03em;
+    text-align: center;
+    min-height: 80px;
+    justify-content: center;
+    box-shadow: var(--shadow);
+  }
+
+  .cat-btn:active { transform: scale(0.97); }
+
+  .cat-btn.selected {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: white;
+    box-shadow: 0 4px 20px rgba(201,169,110,0.35);
+  }
+
+  .cat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    color: currentColor;
+  }
+
+  .cat-btn.selected .cat-icon svg { stroke: white; }
+  .cat-btn .cat-icon svg { stroke: var(--gold-dark); transition: stroke 0.2s; }
+
+  /* ─── SUBCATEGORY ─── */
+  .subcat-panel {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    animation: slideDown 0.2s ease;
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .subcat-title {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-dark);
+    font-weight: 500;
+    margin-bottom: 12px;
+  }
+
+  .subcat-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .subcat-btn {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 8px 14px;
+    font-family: 'Jost', sans-serif;
+    font-size: 13px;
+    color: var(--charcoal);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 400;
+  }
+
+  .subcat-btn:active { transform: scale(0.96); }
+
+  .subcat-btn.selected {
+    background: var(--gold-light);
+    border-color: var(--gold);
+    color: var(--gold-dark);
+    font-weight: 500;
+  }
+
+  /* ─── CART ITEMS ─── */
+  .cart-area {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    overflow: hidden;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .cart-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-dark);
+    font-weight: 500;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .cart-empty {
+    padding: 30px 16px;
+    text-align: center;
+    color: var(--soft);
+    font-size: 13px;
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+  }
+
+  .cart-item {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .cart-item:last-child { border-bottom: none; }
+
+  .cart-item-info { flex: 1; }
+
+  .cart-item-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--charcoal);
+  }
+
+  .cart-item-sub {
+    font-size: 12px;
+    color: var(--soft);
+    margin-top: 2px;
+  }
+
+  .cart-item-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .qty-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: var(--cream);
+    font-size: 18px;
+    color: var(--charcoal);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    font-family: 'Jost', sans-serif;
+    transition: all 0.15s;
+  }
+
+  .qty-btn:active { background: var(--gold-light); border-color: var(--gold); }
+
+  .qty-val {
+    font-size: 16px;
+    font-weight: 500;
+    min-width: 20px;
+    text-align: center;
+  }
+
+  .item-price-input {
+    width: 80px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-family: 'Jost', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--charcoal);
+    background: var(--cream);
+    text-align: right;
+    -moz-appearance: textfield;
+  }
+
+  .item-price-input:focus {
+    outline: none;
+    border-color: var(--gold);
+  }
+
+  .item-price-input::-webkit-inner-spin-button,
+  .item-price-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  .item-delete {
+    background: none;
+    border: none;
+    color: var(--soft);
+    cursor: pointer;
+    font-size: 18px;
+    padding: 4px;
+    line-height: 1;
+    transition: color 0.2s;
+  }
+
+  .item-delete:active { color: var(--danger); }
+
+  /* ─── TOTAL AREA ─── */
+  .total-area {
+    background: var(--charcoal);
+    border-radius: var(--r);
+    padding: 20px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .total-label {
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--soft);
+    font-weight: 400;
+  }
+
+  .total-amount {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 300;
+    color: var(--gold-light);
+    letter-spacing: 0.02em;
+  }
+
+  .total-items {
+    font-size: 11px;
+    color: var(--soft);
+    margin-top: 2px;
+  }
+
+  /* ─── BUTTONS ─── */
+  .btn-primary {
+    width: 100%;
+    padding: 18px;
+    background: var(--gold);
+    color: white;
+    border: none;
+    border-radius: var(--r-sm);
+    font-family: 'Jost', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(201,169,110,0.3);
+    margin-bottom: 10px;
+  }
+
+  .btn-primary:active { transform: scale(0.98); background: var(--gold-dark); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 14px;
+    background: transparent;
+    color: var(--mid);
+    border: 1.5px solid var(--border);
+    border-radius: var(--r-sm);
+    font-family: 'Jost', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 10px;
+  }
+
+  .btn-secondary:active { border-color: var(--gold); color: var(--gold-dark); }
+
+  /* ─── FORM ELEMENTS ─── */
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-dark);
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+
+  .form-select, .form-textarea, .form-input {
+    width: 100%;
+    padding: 14px 16px;
+    background: var(--warm-white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--r-sm);
+    font-family: 'Jost', sans-serif;
+    font-size: 15px;
+    color: var(--charcoal);
+    appearance: none;
+    -webkit-appearance: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-select:focus, .form-textarea:focus, .form-input:focus {
+    outline: none;
+    border-color: var(--gold);
+  }
+
+  .form-textarea {
+    resize: vertical;
+    min-height: 90px;
+    line-height: 1.5;
+  }
+
+  .select-wrap { position: relative; }
+
+  .select-wrap::after {
+    content: '›';
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%) rotate(90deg);
+    color: var(--gold);
+    font-size: 18px;
+    pointer-events: none;
+  }
+
+  /* ─── CHIP SELECTOR ─── */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .chip {
+    padding: 9px 16px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: var(--warm-white);
+    font-family: 'Jost', sans-serif;
+    font-size: 13px;
+    color: var(--charcoal);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 400;
+  }
+
+  .chip:active { transform: scale(0.96); }
+
+  .chip.selected {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: white;
+    font-weight: 500;
+  }
+
+  /* ─── STOCK SCREEN ─── */
+  .stock-item {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: var(--shadow);
+  }
+
+  .stock-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--charcoal);
+  }
+
+  .stock-sub {
+    font-size: 12px;
+    color: var(--soft);
+    margin-top: 2px;
+  }
+
+  .level-btns { display: flex; gap: 6px; }
+
+  .level-btn {
+    padding: 7px 12px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border);
+    background: var(--cream);
+    font-family: 'Jost', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--mid);
+  }
+
+  .level-btn.bas.active { background: #FCECEA; border-color: var(--danger); color: var(--danger); }
+  .level-btn.moyen.active { background: #FEF4EC; border-color: var(--warning); color: var(--warning); }
+  .level-btn.haut.active { background: #EEF6EF; border-color: var(--success); color: var(--success); }
+
+  /* ─── HISTORY ─── */
+  .history-item {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 16px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+  }
+
+  .history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+
+  .history-time {
+    font-size: 11px;
+    color: var(--soft);
+    letter-spacing: 0.05em;
+  }
+
+  .history-amount {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--gold-dark);
+  }
+
+  .history-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .history-tag {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 3px 10px;
+    font-size: 11px;
+    color: var(--mid);
+  }
+
+  .history-sync {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+
+  .history-sync.ok { background: #EEF6EF; color: var(--success); }
+  .history-sync.pending { background: #FEF4EC; color: var(--warning); }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--charcoal);
+    color: white;
+    padding: 14px 24px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    z-index: 999;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    white-space: nowrap;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { background: var(--success); }
+  .toast.error { background: var(--danger); }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+  }
+
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .divider-text {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--soft);
+  }
+
+  /* ─── PENDING BANNER ─── */
+  .pending-banner {
+    background: #FEF4EC;
+    border: 1px solid #F0C080;
+    border-radius: var(--r-sm);
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: var(--warning);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .pending-banner-icon { font-size: 16px; }
+
+  /* ─── WEBHOOK CONFIG ─── */
+  .config-panel {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .config-title {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold-dark);
+    font-weight: 500;
+    margin-bottom: 12px;
+  }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(44,44,44,0.5);
+    z-index: 200;
+    display: flex;
+    align-items: flex-end;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--warm-white);
+    border-radius: var(--r) var(--r) 0 0;
+    padding: 24px 20px 40px;
+    width: 100%;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.34, 1.2, 0.64, 1);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-overlay.open .modal {
+    transform: translateY(0);
+  }
+
+  .modal-handle {
+    width: 40px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+
+  .modal-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 400;
+    font-style: italic;
+    margin-bottom: 4px;
+  }
+
+  .modal-sub {
+    font-size: 12px;
+    color: var(--soft);
+    margin-bottom: 20px;
+  }
+
+
+  /* --- DAILY CALCULATOR --- */
+  .daily-card {
+    background: linear-gradient(135deg, var(--charcoal) 0%, #3d3530 100%);
+    border-radius: var(--r);
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .daily-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+
+  .daily-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--soft);
+    font-weight: 400;
+  }
+
+  .daily-date {
+    font-size: 13px;
+    color: var(--gold-light);
+    margin-top: 3px;
+    font-weight: 300;
+  }
+
+  .daily-total {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    font-weight: 300;
+    color: var(--gold-light);
+    letter-spacing: 0.02em;
+    line-height: 1;
+  }
+
+  .daily-meta {
+    font-size: 11px;
+    color: var(--soft);
+    margin-top: 4px;
+    text-align: right;
+  }
+
+  .daily-breakdown {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding-top: 14px;
+    min-height: 10px;
+  }
+
+  .daily-tag {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: var(--gold-light);
+    font-weight: 400;
+  }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 0; }
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-brand">
+    <div class="header-name">Amarylis</div>
+    <div class="header-sub">Cordes-sur-Ciel</div>
+  </div>
+  <div class="sync-badge synced" id="syncBadge" onclick="checkSync()">
+    <div class="sync-dot"></div>
+    <span id="syncText">Synchronisé</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button class="nav-btn active" onclick="showScreen('vente', this)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+    <span>Vente</span>
+  </button>
+  <button class="nav-btn" onclick="showScreen('non-achat', this)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span>Client</span>
+  </button>
+  <button class="nav-btn" onclick="showScreen('stock', this)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 8h10M7 12h6"/></svg>
+    <span>Stock</span>
+  </button>
+  <button class="nav-btn" onclick="showScreen('historique', this)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    <span>Historique</span>
+  </button>
+  <button class="nav-btn" onclick="showScreen('config', this)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span>Config</span>
+  </button>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SCREEN 1 : VENTE                       -->
+<!-- ══════════════════════════════════════ -->
+<div class="screen active" id="screen-vente">
+  <div class="section-title">Nouvelle vente</div>
+  <div class="section-sub">Sélectionnez une catégorie</div>
+
+  <!-- Pending banner -->
+  <div class="pending-banner" id="pendingBanner" style="display:none">
+    <span class="pending-banner-icon">⚠</span>
+    <span id="pendingCount">0 vente(s) en attente de synchronisation</span>
+  </div>
+
+  <!-- Category grid -->
+  <div class="cat-grid" id="catGrid"></div>
+
+  <!-- Subcategory panel -->
+  <div class="subcat-panel" id="subcatPanel" style="display:none">
+    <div class="subcat-title" id="subcatTitle">Sous-catégorie</div>
+    <div class="subcat-grid" id="subcatGrid"></div>
+  </div>
+
+  <!-- Cart -->
+  <div class="cart-area">
+    <div class="cart-header">
+      <span>Panier</span>
+      <span id="cartCount" style="color:var(--soft)">0 article</span>
+    </div>
+    <div id="cartItems">
+      <div class="cart-empty">Aucun article sélectionné</div>
+    </div>
+  </div>
+
+  <!-- Total -->
+  <div class="total-area">
+    <div>
+      <div class="total-label">Total</div>
+      <div class="total-items" id="totalItems">0 article</div>
+    </div>
+    <div class="total-amount" id="totalAmount">0,00 €</div>
+  </div>
+
+  <button class="btn-primary" id="btnValider" onclick="validerVente()" disabled>
+    Valider la vente
+  </button>
+  <button class="btn-secondary" onclick="resetVente()">Annuler</button>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SCREEN 2 : NON-ACHAT                   -->
+<!-- ══════════════════════════════════════ -->
+<div class="screen" id="screen-non-achat">
+  <div class="section-title">Info client</div>
+  <div class="section-sub">Saisie d'une interaction sans achat</div>
+
+  <div class="form-group">
+    <label class="form-label">Profil du client</label>
+    <div class="chips" id="profilChips">
+      <div class="chip" onclick="selectChip(this,'profil')">Touriste</div>
+      <div class="chip" onclick="selectChip(this,'profil')">Local·e</div>
+      <div class="chip" onclick="selectChip(this,'profil')">Groupe</div>
+      <div class="chip" onclick="selectChip(this,'profil')">Autre</div>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label">Raison du non-achat</label>
+    <div class="chips" id="raisonChips">
+      <div class="chip" onclick="selectChip(this,'raison')">Prix trop élevé</div>
+      <div class="chip" onclick="selectChip(this,'raison')">Taille non dispo</div>
+      <div class="chip" onclick="selectChip(this,'raison')">Produit non trouvé</div>
+      <div class="chip" onclick="selectChip(this,'raison')">Juste en visite</div>
+      <div class="chip" onclick="selectChip(this,'raison')">Réfléchit encore</div>
+      <div class="chip" onclick="selectChip(this,'raison')">Autre</div>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label">Produit demandé non disponible</label>
+    <input type="text" class="form-input" id="produitManquant" placeholder="ex : robe fleurie taille 42…">
+  </div>
+
+  <div class="form-group">
+    <label class="form-label">Note libre</label>
+    <textarea class="form-textarea" id="noteClient" placeholder="Informations utiles à retenir…"></textarea>
+  </div>
+
+  <button class="btn-primary" onclick="validerNonAchat()">Enregistrer</button>
+  <button class="btn-secondary" onclick="resetNonAchat()">Annuler</button>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SCREEN 3 : STOCK                       -->
+<!-- ══════════════════════════════════════ -->
+<div class="screen" id="screen-stock">
+  <div class="section-title">Niveaux de stock</div>
+  <div class="section-sub">Mise à jour rapide par catégorie</div>
+  <div id="stockList"></div>
+  <button class="btn-primary" onclick="validerStock()">Enregistrer les niveaux</button>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SCREEN 4 : HISTORIQUE                  -->
+<!-- ══════════════════════════════════════ -->
+<div class="screen" id="screen-historique">
+  <div class="section-title">Historique</div>
+  <div class="section-sub">Ventes et interactions enregistrées</div>
+
+  <div class="daily-card">
+    <div class="daily-top">
+      <div>
+        <div class="daily-label">Aujourd'hui</div>
+        <div class="daily-date" id="dailyDate"></div>
+      </div>
+      <div style="text-align:right">
+        <div class="daily-total" id="dailyTotal">0,00 €</div>
+        <div class="daily-meta" id="dailyMeta">0 vente · 0 article</div>
+      </div>
+    </div>
+    <div class="daily-breakdown" id="dailyBreakdown"></div>
+  </div>
+
+  <div id="historyList">
+    <div style="text-align:center;padding:40px 0;color:var(--soft);font-family:'Cormorant Garamond',serif;font-size:18px;font-style:italic">
+      Aucune donnée enregistrée
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SCREEN 5 : CONFIG                      -->
+<!-- ══════════════════════════════════════ -->
+<div class="screen" id="screen-config">
+  <div class="section-title">Configuration</div>
+  <div class="section-sub">Paramètres de connexion</div>
+
+  <div class="config-panel">
+    <div class="config-title">Webhook Make</div>
+    <div class="form-group">
+      <label class="form-label">URL du webhook</label>
+      <input type="url" class="form-input" id="webhookUrl" placeholder="https://hook.eu1.make.com/…" oninput="saveWebhook()">
+    </div>
+    <div style="font-size:12px;color:var(--soft);line-height:1.6">
+      Collez ici l'URL de votre webhook Make pour synchroniser les données automatiquement vers Google Sheets.
+    </div>
+  </div>
+
+  <div class="config-panel">
+    <div class="config-title">Statut de synchronisation</div>
+    <div id="syncStats" style="font-size:13px;color:var(--mid);line-height:1.8"></div>
+  </div>
+
+  <button class="btn-secondary" onclick="forceSync()">Forcer la synchronisation</button>
+  <button class="btn-secondary" onclick="exportData()" style="border-color:var(--gold);color:var(--gold-dark)">Exporter les données (CSV)</button>
+
+  <div class="divider"><span class="divider-text">Zone de danger</span></div>
+  <button class="btn-secondary" onclick="clearAll()" style="border-color:var(--danger);color:var(--danger)">Effacer toutes les données locales</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- JAVASCRIPT                             -->
+<!-- ══════════════════════════════════════ -->
+<script>
+
+// ─── CONFIGURATION : CATÉGORIES ───
+const CATEGORIES = {
+  "Vêtements": {
+    icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.57a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.57a2 2 0 0 0-1.34-2.23z"/></svg>`,
+    sous: ["Colorine — Hauts","Colorine — Vestes","Colorine — Robes","Colorine — Bas","Colorine — Vestes & gilets hiver","The Shop — Pyjamas","The Shop — Kimono","The Shop — Chemises Hommes","The Shop — Autres","Autres vêtements"]
+  },
+  "Sacs": {
+    icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
+    sous: ["Mandolines","Amarylis","Zedé","Autres"]
+  },
+  "Chapeaux": {
+    icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C9 2 6 4 6 7c0 1.5.5 3 1.5 4H4l-2 4h20l-2-4h-3.5C17.5 10 18 8.5 18 7c0-3-3-5-6-5z"/><line x1="2" y1="19" x2="22" y2="19"/></svg>`,
+    sous: ["Hommes","Femmes","Casquettes"]
+  },
+  "Accessoires": {
+    icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="14" r="4"/><circle cx="17" cy="14" r="4"/><path d="M11 14h2M3 11l1-4h16l1 4"/></svg>`,
+    sous: ["Lunettes","Parapluies","Ceintures","Autres"]
+  },
+  "Papeterie": {
+    icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/></svg>`,
+    sous: ["Carnets","Affiches","Autres"]
+  },
+  "Poterie": {
+    icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8l1 4H7L8 2z"/><path d="M7 6c0 0-2 2-2 6s2 8 7 8 7-4 7-8-2-6-2-6"/><line x1="9" y1="6" x2="15" y2="6"/></svg>`,
+    sous: ["Pichets","Grands formats","Petits formats","Autres"]
+  },
+  "Bijoux": {
+    icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 6 8 6-8"/><path d="M5 3h14"/><path d="M21 3 12 22 3 3"/></svg>`,
+    sous: ["Bagues","Boucles d'oreilles","Colliers","Bracelets"]
+  },
+  "Maison": {
+    icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+    sous: ["Serviettes & linge","Objets déco","Objets cuisine"]
+  }
+};
+
+// ─── STATE ───
+let cart = [];
+let selectedCat = null;
+let selectedSub = null;
+let stockLevels = {};
+
+// ─── INIT ───
+document.addEventListener('DOMContentLoaded', () => {
+  buildCatGrid();
+  buildStockList();
+  loadWebhook();
+  updateSyncBadge();
+  updatePendingBanner();
+  renderHistory();
+  updateSyncStats();
+});
+
+// ─── NAVIGATION ───
+function showScreen(id, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'historique') { renderHistory(); renderDailyStats(); }
+  if (id === 'config') updateSyncStats();
+}
+
+// ─── BUILD CATEGORY GRID ───
+function buildCatGrid() {
+  const grid = document.getElementById('catGrid');
+  grid.innerHTML = '';
+  Object.entries(CATEGORIES).forEach(([name, data]) => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn';
+    btn.innerHTML = `<span class="cat-icon">${data.icon}</span><span>${name}</span>`;
+    btn.onclick = () => selectCategory(name, btn);
+    grid.appendChild(btn);
+  });
+}
+
+// ─── SELECT CATEGORY ───
+function selectCategory(name, btn) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedCat = name;
+  selectedSub = null;
+
+  const panel = document.getElementById('subcatPanel');
+  const subcatGrid = document.getElementById('subcatGrid');
+  const subcatTitle = document.getElementById('subcatTitle');
+
+  subcatTitle.textContent = name + ' — Sous-catégorie';
+  subcatGrid.innerHTML = '';
+
+  CATEGORIES[name].sous.forEach(sub => {
+    const sbtn = document.createElement('button');
+    sbtn.className = 'subcat-btn';
+    sbtn.textContent = sub;
+    sbtn.onclick = () => {
+      document.querySelectorAll('.subcat-btn').forEach(b => b.classList.remove('selected'));
+      sbtn.classList.add('selected');
+      selectedSub = sub;
+      addToCart(name, sub);
+    };
+    subcatGrid.appendChild(sbtn);
+  });
+
+  panel.style.display = 'block';
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ─── ADD TO CART ───
+function addToCart(cat, sub) {
+  const existing = cart.find(i => i.cat === cat && i.sub === sub);
+  if (existing) {
+    existing.qty++;
+  } else {
+    cart.push({ cat, sub, qty: 1, prix: '' });
+  }
+  renderCart();
+  showToast(`${sub} ajouté`, 'success');
+}
+
+// ─── RENDER CART ───
+function renderCart() {
+  const container = document.getElementById('cartItems');
+  const countEl = document.getElementById('cartCount');
+
+  if (cart.length === 0) {
+    container.innerHTML = '<div class="cart-empty">Aucun article sélectionné</div>';
+    countEl.textContent = '0 article';
+    updateTotal();
+    return;
+  }
+
+  const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+  countEl.textContent = `${totalQty} article${totalQty > 1 ? 's' : ''}`;
+
+  container.innerHTML = '';
+  cart.forEach((item, idx) => {
+    const div = document.createElement('div');
+    div.className = 'cart-item';
+    div.innerHTML = `
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.cat}</div>
+        <div class="cart-item-sub">${item.sub}</div>
+      </div>
+      <div class="cart-item-controls">
+        <button class="qty-btn" onclick="changeQty(${idx},-1)">−</button>
+        <span class="qty-val">${item.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${idx},1)">+</button>
+        <input type="number" class="item-price-input" value="${item.prix}" placeholder="Total €"
+          oninput="updatePrice(${idx}, this.value)" min="0" step="0.50" title="Montant total pour cette sélection">
+        <button class="item-delete" onclick="removeItem(${idx})">✕</button>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+
+  updateTotal();
+}
+
+function changeQty(idx, delta) {
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  renderCart();
+}
+
+function removeItem(idx) {
+  cart.splice(idx, 1);
+  renderCart();
+}
+
+function updatePrice(idx, val) {
+  cart[idx].prix = val;
+  updateTotal();
+}
+
+// ─── UPDATE TOTAL ───
+function updateTotal() {
+  let total = 0;
+  let items = 0;
+  cart.forEach(i => {
+    const p = parseFloat(i.prix) || 0;
+    total += p; // montant total par sélection, pas unitaire
+    items += i.qty;
+  });
+
+  document.getElementById('totalAmount').textContent =
+    total.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  document.getElementById('totalItems').textContent = `${items} article${items > 1 ? 's' : ''}`;
+
+  const btnValider = document.getElementById('btnValider');
+  btnValider.disabled = cart.length === 0;
+}
+
+// ─── VALIDER VENTE ───
+async function validerVente() {
+  if (cart.length === 0) return;
+
+  const total = cart.reduce((s, i) => s + (parseFloat(i.prix) || 0), 0);
+  const now = new Date();
+
+  const vente = {
+    type: 'vente',
+    id: 'V-' + Date.now(),
+    date: now.toLocaleDateString('fr-FR'),
+    heure: now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+    timestamp: now.toISOString(),
+    articles: cart.map(i => ({ categorie: i.cat, sous_categorie: i.sub, quantite: i.qty, montant: parseFloat(i.prix) || 0 })),
+    total: total,
+    synced: false
+  };
+
+  saveLocal(vente);
+  await syncToMake(vente);
+  resetVente();
+  showToast(`Vente enregistrée — ${total.toFixed(2)} €`, 'success');
+  updatePendingBanner();
+}
+
+// ─── RESET VENTE ───
+function resetVente() {
+  cart = [];
+  selectedCat = null;
+  selectedSub = null;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.subcat-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('subcatPanel').style.display = 'none';
+  renderCart();
+}
+
+// ─── NON-ACHAT ───
+function selectChip(el, group) {
+  el.closest('.chips').querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+async function validerNonAchat() {
+  const profil = document.querySelector('#profilChips .chip.selected')?.textContent || '';
+  const raison = document.querySelector('#raisonChips .chip.selected')?.textContent || '';
+  const produit = document.getElementById('produitManquant').value;
+  const note = document.getElementById('noteClient').value;
+
+  if (!profil && !raison && !produit && !note) {
+    showToast('Renseignez au moins un champ', 'error');
+    return;
+  }
+
+  const now = new Date();
+  const entry = {
+    type: 'non_achat',
+    id: 'NA-' + Date.now(),
+    date: now.toLocaleDateString('fr-FR'),
+    heure: now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+    timestamp: now.toISOString(),
+    profil_client: profil,
+    raison_non_achat: raison,
+    produit_manquant: produit,
+    note: note,
+    synced: false
+  };
+
+  saveLocal(entry);
+  await syncToMake(entry);
+  resetNonAchat();
+  showToast('Interaction enregistrée', 'success');
+}
+
+function resetNonAchat() {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+  document.getElementById('produitManquant').value = '';
+  document.getElementById('noteClient').value = '';
+}
+
+// ─── STOCK ───
+function buildStockList() {
+  const list = document.getElementById('stockList');
+  list.innerHTML = '';
+  Object.entries(CATEGORIES).forEach(([name, data]) => {
+    const saved = stockLevels[name] || '';
+    const div = document.createElement('div');
+    div.className = 'stock-item';
+    div.innerHTML = `
+      <div>
+        <div class="stock-name">${data.icon} ${name}</div>
+        <div class="stock-sub">${data.sous.length} sous-catégories</div>
+      </div>
+      <div class="level-btns">
+        <button class="level-btn bas ${saved==='Bas'?'active':''}" onclick="setLevel('${name}','Bas',this)">Bas</button>
+        <button class="level-btn moyen ${saved==='Moyen'?'active':''}" onclick="setLevel('${name}','Moyen',this)">Moyen</button>
+        <button class="level-btn haut ${saved==='Haut'?'active':''}" onclick="setLevel('${name}','Haut',this)">Haut</button>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function setLevel(cat, level, btn) {
+  stockLevels[cat] = level;
+  const parent = btn.closest('.level-btns');
+  parent.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+async function validerStock() {
+  const now = new Date();
+  const entry = {
+    type: 'stock',
+    id: 'S-' + Date.now(),
+    date: now.toLocaleDateString('fr-FR'),
+    timestamp: now.toISOString(),
+    niveaux: stockLevels,
+    synced: false
+  };
+
+  saveLocal(entry);
+  await syncToMake(entry);
+  showToast('Niveaux de stock enregistrés', 'success');
+}
+
+// ─── LOCAL STORAGE ───
+function saveLocal(entry) {
+  const data = getLocalData();
+  data.push(entry);
+  localStorage.setItem('amarylis_data', JSON.stringify(data));
+}
+
+function getLocalData() {
+  try {
+    return JSON.parse(localStorage.getItem('amarylis_data')) || [];
+  } catch { return []; }
+}
+
+function markSynced(id) {
+  const data = getLocalData();
+  const item = data.find(d => d.id === id);
+  if (item) {
+    item.synced = true;
+    localStorage.setItem('amarylis_data', JSON.stringify(data));
+  }
+}
+
+// ─── SYNC TO MAKE ───
+async function syncToMake(entry) {
+  const url = localStorage.getItem('amarylis_webhook');
+  if (!url) return;
+
+  try {
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(entry)
+    });
+    if (resp.ok) {
+      markSynced(entry.id);
+      updateSyncBadge();
+      updatePendingBanner();
+    }
+  } catch (e) {
+    // Offline — data saved locally, will sync later
+    updateSyncBadge();
+    updatePendingBanner();
+  }
+}
+
+async function forceSync() {
+  const url = localStorage.getItem('amarylis_webhook');
+  if (!url) { showToast('Configurez d\'abord le webhook Make', 'error'); return; }
+
+  const data = getLocalData();
+  const pending = data.filter(d => !d.synced);
+
+  if (pending.length === 0) { showToast('Tout est synchronisé', 'success'); return; }
+
+  let synced = 0;
+  for (const entry of pending) {
+    try {
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(entry)
+      });
+      if (resp.ok) { markSynced(entry.id); synced++; }
+    } catch {}
+  }
+
+  updateSyncBadge();
+  updatePendingBanner();
+  showToast(`${synced} entrée(s) synchronisée(s)`, 'success');
+}
+
+// ─── SYNC BADGE ───
+function updateSyncBadge() {
+  const badge = document.getElementById('syncBadge');
+  const text = document.getElementById('syncText');
+  const data = getLocalData();
+  const pending = data.filter(d => !d.synced).length;
+  const url = localStorage.getItem('amarylis_webhook');
+
+  if (!url) {
+    badge.className = 'sync-badge offline';
+    text.textContent = 'Non configuré';
+  } else if (pending > 0) {
+    badge.className = 'sync-badge pending';
+    text.textContent = `${pending} en attente`;
+  } else {
+    badge.className = 'sync-badge synced';
+    text.textContent = 'Synchronisé';
+  }
+}
+
+function updatePendingBanner() {
+  const data = getLocalData();
+  const pending = data.filter(d => !d.synced).length;
+  const banner = document.getElementById('pendingBanner');
+  const count = document.getElementById('pendingCount');
+
+  if (pending > 0) {
+    banner.style.display = 'flex';
+    count.textContent = `${pending} entrée(s) en attente de synchronisation`;
+  } else {
+    banner.style.display = 'none';
+  }
+}
+
+function checkSync() {
+  forceSync();
+}
+
+// ─── DAILY STATS ───
+function renderDailyStats() {
+  const today = new Date().toLocaleDateString('fr-FR');
+  const data = getLocalData();
+  const todayVentes = data.filter(d => d.type === 'vente' && d.date === today);
+
+  const dateEl = document.getElementById('dailyDate');
+  if (dateEl) dateEl.textContent = today;
+
+  if (todayVentes.length === 0) {
+    const t = document.getElementById('dailyTotal');
+    const m = document.getElementById('dailyMeta');
+    const b = document.getElementById('dailyBreakdown');
+    if (t) t.textContent = '0,00 €';
+    if (m) m.textContent = '0 vente · 0 article';
+    if (b) b.innerHTML = '<span style="font-size:12px;color:var(--gold-light);opacity:0.5;font-style:italic">Aucune vente ce jour</span>';
+    return;
+  }
+
+  const totalCA = todayVentes.reduce((s, v) => s + parseFloat(v.total || 0), 0);
+  const totalArticles = todayVentes.reduce((s, v) => s + v.articles.reduce((a, i) => a + i.quantite, 0), 0);
+
+  const t = document.getElementById('dailyTotal');
+  const m = document.getElementById('dailyMeta');
+  if (t) t.textContent = totalCA.toLocaleString('fr-FR', { minimumFractionDigits: 2 }) + ' €';
+  if (m) m.textContent = todayVentes.length + ' vente' + (todayVentes.length > 1 ? 's' : '') + ' · ' + totalArticles + ' article' + (totalArticles > 1 ? 's' : '');
+
+  const catMap = {};
+  todayVentes.forEach(v => {
+    v.articles.forEach(a => {
+      if (!catMap[a.categorie]) catMap[a.categorie] = { total: 0, qty: 0 };
+      catMap[a.categorie].total += (a.montant || 0);
+      catMap[a.categorie].qty += a.quantite;
+    });
+  });
+
+  const b = document.getElementById('dailyBreakdown');
+  if (b) b.innerHTML = Object.entries(catMap)
+    .sort((a,b) => b[1].total - a[1].total)
+    .map(([cat, d]) => '<span class="daily-tag">' + cat + ' · ' + d.qty + ' art. · ' + d.total.toFixed(2) + '€</span>')
+    .join('');
+}
+
+// ─── RENDER HISTORY ───
+function renderHistory() {
+  const data = getLocalData().slice().reverse();
+  const container = document.getElementById('historyList');
+
+  if (data.length === 0) {
+    container.innerHTML = '<div style="text-align:center;padding:40px 0;color:var(--soft);font-family:\'Cormorant Garamond\',serif;font-size:18px;font-style:italic">Aucune donnée enregistrée</div>';
+    return;
+  }
+
+  container.innerHTML = data.map(entry => {
+    if (entry.type === 'vente') {
+      const tags = entry.articles.map(a => `<span class="history-tag">${a.sous_categorie} ×${a.quantite}</span>`).join('');
+      return `
+        <div class="history-item">
+          <div class="history-header">
+            <div>
+              <div style="font-weight:500;font-size:14px">Vente</div>
+              <div class="history-time">${entry.date} à ${entry.heure}</div>
+            </div>
+            <div style="text-align:right">
+              <div class="history-amount">${parseFloat(entry.total).toFixed(2)} €</div>
+              <span class="history-sync ${entry.synced?'ok':'pending'}">${entry.synced?'✓ Sync':'En attente'}</span>
+            </div>
+          </div>
+          <div class="history-tags">${tags}</div>
+        </div>`;
+    } else if (entry.type === 'non_achat') {
+      return `
+        <div class="history-item">
+          <div class="history-header">
+            <div>
+              <div style="font-weight:500;font-size:14px">Info client</div>
+              <div class="history-time">${entry.date} à ${entry.heure}</div>
+            </div>
+            <span class="history-sync ${entry.synced?'ok':'pending'}">${entry.synced?'✓ Sync':'En attente'}</span>
+          </div>
+          <div class="history-tags">
+            ${entry.profil_client ? `<span class="history-tag">${entry.profil_client}</span>` : ''}
+            ${entry.raison_non_achat ? `<span class="history-tag">${entry.raison_non_achat}</span>` : ''}
+            ${entry.produit_manquant ? `<span class="history-tag">Produit : ${entry.produit_manquant}</span>` : ''}
+          </div>
+        </div>`;
+    } else if (entry.type === 'stock') {
+      const levels = Object.entries(entry.niveaux).map(([k,v]) => `<span class="history-tag">${k} : ${v}</span>`).join('');
+      return `
+        <div class="history-item">
+          <div class="history-header">
+            <div>
+              <div style="font-weight:500;font-size:14px">Stock</div>
+              <div class="history-time">${entry.date}</div>
+            </div>
+            <span class="history-sync ${entry.synced?'ok':'pending'}">${entry.synced?'✓ Sync':'En attente'}</span>
+          </div>
+          <div class="history-tags">${levels}</div>
+        </div>`;
+    }
+    return '';
+  }).join('');
+}
+
+// ─── CONFIG ───
+function loadWebhook() {
+  const url = localStorage.getItem('amarylis_webhook') || '';
+  document.getElementById('webhookUrl').value = url;
+}
+
+function saveWebhook() {
+  const url = document.getElementById('webhookUrl').value;
+  localStorage.setItem('amarylis_webhook', url);
+  updateSyncBadge();
+}
+
+function updateSyncStats() {
+  const data = getLocalData();
+  const ventes = data.filter(d => d.type === 'vente');
+  const nonAchats = data.filter(d => d.type === 'non_achat');
+  const stocks = data.filter(d => d.type === 'stock');
+  const pending = data.filter(d => !d.synced).length;
+
+  document.getElementById('syncStats').innerHTML = `
+    Ventes enregistrées : <strong>${ventes.length}</strong><br>
+    Interactions client : <strong>${nonAchats.length}</strong><br>
+    Mises à jour stock : <strong>${stocks.length}</strong><br>
+    En attente de sync : <strong style="color:${pending>0?'var(--warning)':'var(--success)'}">${pending}</strong>
+  `;
+}
+
+// ─── EXPORT CSV ───
+function exportData() {
+  const data = getLocalData();
+  if (data.length === 0) { showToast('Aucune donnée à exporter', 'error'); return; }
+
+  let csv = 'Type,Date,Heure,Détail,Total,Synchronisé\n';
+  data.forEach(entry => {
+    if (entry.type === 'vente') {
+      const detail = entry.articles.map(a => `${a.sous_categorie}x${a.quantite}=${a.montant}€`).join(' | ');
+      csv += `Vente,"${entry.date}","${entry.heure}","${detail}",${entry.total},${entry.synced}\n`;
+    } else if (entry.type === 'non_achat') {
+      csv += `Non-achat,"${entry.date}","${entry.heure}","${entry.profil_client} - ${entry.raison_non_achat}",,${entry.synced}\n`;
+    } else if (entry.type === 'stock') {
+      const detail = Object.entries(entry.niveaux).map(([k,v]) => `${k}:${v}`).join(' | ');
+      csv += `Stock,"${entry.date}",,"${detail}",,${entry.synced}\n`;
+    }
+  });
+
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `amarylis_export_${new Date().toLocaleDateString('fr-FR').replace(/\//g,'-')}.csv`;
+  a.click();
+  showToast('Export CSV téléchargé', 'success');
+}
+
+// ─── CLEAR ALL ───
+function clearAll() {
+  if (confirm('Effacer toutes les données locales ? Cette action est irréversible.')) {
+    localStorage.removeItem('amarylis_data');
+    updateSyncBadge();
+    updatePendingBanner();
+    renderHistory();
+    updateSyncStats();
+    showToast('Données effacées', 'error');
+  }
+}
+
+// ─── TOAST ───
+function showToast(msg, type = '') {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = `toast ${type}`;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+</script>
+</body>
+</html>
